@@ -20,6 +20,12 @@ type FrameSequenceCanvasProps = {
 
 const INITIAL_PRELOAD = 28;
 const BACKGROUND_BATCH = 18;
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+function withBasePath(src: string) {
+  if (!BASE_PATH || !src.startsWith("/")) return src;
+  return `${BASE_PATH}${src}`;
+}
 
 function drawCover(ctx: CanvasRenderingContext2D, image: HTMLImageElement, width: number, height: number) {
   const scale = Math.max(width / image.naturalWidth, height / image.naturalHeight);
@@ -171,17 +177,21 @@ export function FrameSequenceCanvas({ onProgress, onFrameInfo }: FrameSequenceCa
       });
     };
 
-    fetch("/frames/manifest.json", { cache: "force-cache" })
+    fetch(withBasePath("/frames/manifest.json"), { cache: "force-cache" })
       .then((response) => {
         if (!response.ok) throw new Error("Frame manifest missing");
         return response.json() as Promise<FrameManifest>;
       })
       .then(async (manifest) => {
         if (cancelled) return;
-        manifestRef.current = manifest;
+        const normalizedManifest = {
+          ...manifest,
+          frames: manifest.frames.map((frame) => withBasePath(frame))
+        };
+        manifestRef.current = normalizedManifest;
         resize();
 
-        const initial = manifest.frames.slice(0, Math.min(INITIAL_PRELOAD, manifest.frames.length));
+        const initial = normalizedManifest.frames.slice(0, Math.min(INITIAL_PRELOAD, normalizedManifest.frames.length));
         const loaded = await Promise.allSettled(initial.map((src) => loadImage(src)));
         loaded.forEach((result, index) => {
           requestedFrames.add(index);

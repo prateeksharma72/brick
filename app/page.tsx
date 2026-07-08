@@ -20,6 +20,13 @@ const navItems = [
   ["Contact", "#contact"]
 ];
 
+const BASE_PATH = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+function assetPath(src: string) {
+  if (!BASE_PATH || !src.startsWith("/")) return src;
+  return `${BASE_PATH}${src}`;
+}
+
 const products = [
   {
     name: "Clay Bricks",
@@ -309,7 +316,7 @@ function ProductsSection() {
             data-reveal={index % 2 ? "right" : "left"}
           >
             <div className="product-photo">
-              <Image src={product.image} alt={product.name} fill sizes="(min-width: 900px) 46vw, 100vw" />
+              <Image src={assetPath(product.image)} alt={product.name} fill sizes="(min-width: 900px) 46vw, 100vw" />
             </div>
             <div className="product-copy">
               <p>{String(index + 1).padStart(2, "0")}</p>
@@ -356,7 +363,7 @@ function ServicesSection() {
           data-reveal={index % 2 ? "right" : "left"}
         >
           <div className="service-image">
-            <Image src={service.image} alt={service.label} fill sizes="(min-width: 900px) 44vw, 100vw" />
+            <Image src={assetPath(service.image)} alt={service.label} fill sizes="(min-width: 900px) 44vw, 100vw" />
           </div>
           <div className="service-copy">
             <p>{service.label}</p>
@@ -376,7 +383,7 @@ function InfrastructureSection() {
       <div className="infrastructure-board" data-reveal="up">
         {infrastructure.map(([label, image], index) => (
           <figure key={label} className={index === 0 ? "wide" : ""}>
-            <Image src={image} alt={label} fill sizes="(min-width: 900px) 36vw, 100vw" />
+            <Image src={assetPath(image)} alt={label} fill sizes="(min-width: 900px) 36vw, 100vw" />
             <figcaption>{label}</figcaption>
           </figure>
         ))}
@@ -392,7 +399,7 @@ function ProjectsSection() {
       <div className="masonry-editorial" data-reveal="up">
         {gallery.map((image, index) => (
           <figure key={image} className={index % 3 === 0 ? "tall" : ""}>
-            <Image src={image} alt={`Project ${index + 1}`} fill sizes="(min-width: 900px) 33vw, 100vw" />
+            <Image src={assetPath(image)} alt={`Project ${index + 1}`} fill sizes="(min-width: 900px) 33vw, 100vw" />
           </figure>
         ))}
       </div>
